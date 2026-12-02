@@ -116,6 +116,11 @@ void L1ScoutSelDiJetAnalysisDriver::init() {
     binEdges_deltaPhiAbs.at(idx) = pi_f * 0.025f * idx;
   }
 
+  std::vector<float> binEdges_deltaRPrime(81);
+  for (uint idx = 0; idx < binEdges_deltaRPrime.size(); ++idx) {
+    binEdges_deltaRPrime.at(idx) = 0.05f * idx;
+  }
+
   if (not forTriggerEfficiency_) {
     addTH1D("SelBx_DijetEt30", {0, 1});
   }
@@ -129,38 +134,68 @@ void L1ScoutSelDiJetAnalysisDriver::init() {
 
   std::vector<std::string> const tags1{"Std", "Cmb"};
 
-  std::vector<std::pair<std::string, std::pair<std::vector<float>, std::vector<float>>>> categories{
-      {"Opt0", {{0.f, 0.5f, 1.f, 1.5f, 2.f}, {2.1f, 2.8f, 2.9f, 3.0f, 3.05f, 3.2f}}},
-      {"Opt1", {{0.f, 0.5f, 1.f, 1.5f, 2.f}, {2.1f, 3.0f, 3.2f}}},
-  };
-
   sr_sel_map_.clear();
   std::string const label_mjjcut{"Mjj" + std::to_string(int(cut_minMjj))};
   sr_sel_map_.insert({label_mjjcut, dijetCut(cut_minMjj)});
 
   std::vector<std::string> tags2{label_mjjcut};
 
-  for (auto const& cat : categories) {
-    auto const& cut_dRap{cat.second.first};
-    auto const& cut_dPhi{cat.second.second};
+  {
+    std::vector<std::pair<std::string, std::pair<std::vector<float>, std::vector<float>>>> categories{
+        {"Opt0", {{.0f, .1f, .2f, .3f, .4f, .5f, .6f, .7f, .8f, .9f, 1.0f, 1.1f}, {1.0f, 3.2f}}},
+        {"Opt1", {{0.f, 0.5f, 1.f, 1.5f, 2.f}, {2.8f, 3.0f, 3.2f}}},
+    };
 
-    tags2.reserve(tags2.size() + 1 + (cut_dRap.size() - 1) * (cut_dPhi.size() - 1));
+    for (auto const& cat : categories) {
+      auto const& cut_dRap{cat.second.first};
+      auto const& cut_dPhi{cat.second.second};
 
-    for (auto ri{1u}; ri < cut_dRap.size(); ++ri) {
-      auto const dRapMin{cut_dRap[ri - 1]};
-      auto const dRapMax{cut_dRap[ri]};
-      assert(dRapMin < dRapMax);
+      tags2.reserve(tags2.size() + 1 + (cut_dRap.size() - 1) * (cut_dPhi.size() - 1));
 
-      for (auto pi{1u}; pi < cut_dPhi.size(); ++pi) {
-        auto const dPhiMin{cut_dPhi[pi - 1]};
-        auto const dPhiMax{cut_dPhi[pi]};
-        assert(dPhiMin < dPhiMax);
+      for (auto ri{1u}; ri < cut_dRap.size(); ++ri) {
+        auto const dRapMin{cut_dRap[ri - 1]};
+        auto const dRapMax{cut_dRap[ri]};
+        assert(dRapMin < dRapMax);
 
-        auto label{cat.first + "dRap" + std::format("{:.2f}", dRapMin) + "to" + std::format("{:.2f}", dRapMax) +
-                   "dPhi" + std::format("{:.2f}", dPhiMin) + "to" + std::format("{:.2f}", dPhiMax)};
+        for (auto pi{1u}; pi < cut_dPhi.size(); ++pi) {
+          auto const dPhiMin{cut_dPhi[pi - 1]};
+          auto const dPhiMax{cut_dPhi[pi]};
+          assert(dPhiMin < dPhiMax);
+
+          auto label{cat.first + "dRap" + std::format("{:.2f}", dRapMin) + "to" + std::format("{:.2f}", dRapMax) +
+                     "dPhi" + std::format("{:.2f}", dPhiMin) + "to" + std::format("{:.2f}", dPhiMax)};
+          std::replace(label.begin(), label.end(), '.', 'p');
+
+          sr_sel_map_.insert({label, dijetCut(cut_minMjj, dRapMin, dRapMax, dPhiMin, dPhiMax)});
+
+          tags2.emplace_back(label);
+        }
+      }
+    }
+  }
+
+  {
+    std::vector<std::pair<std::string, std::vector<float>>> categories{
+        {"Opt3", {.0f, .3f, .6f, .9f}},
+        {"Opt4", {.0f, .2f, .4f, .6f, .8f, 1.f}},
+        {"Opt5", {.0f, .1f, .2f, .3f, .4f, .5f, .6f, .7f, .8f, .9f, 1.f}},
+    };
+
+    for (auto const& cat : categories) {
+      auto const& cut_dRPrime{cat.second};
+
+      tags2.reserve(tags2.size() + cut_dRPrime.size());
+
+      for (auto ri{1u}; ri < cut_dRPrime.size(); ++ri) {
+        auto const dRPrimeMin{cut_dRPrime[ri - 1]};
+        auto const dRPrimeMax{cut_dRPrime[ri]};
+        assert(dRPrimeMin < dRPrimeMax);
+
+        auto label{cat.first + "dRPrime" + std::format("{:.2f}", dRPrimeMin) + "to" +
+                   std::format("{:.2f}", dRPrimeMax)};
         std::replace(label.begin(), label.end(), '.', 'p');
 
-        sr_sel_map_.insert({label, dijetCut(cut_minMjj, dRapMin, dRapMax, dPhiMin, dPhiMax)});
+        sr_sel_map_.insert({label, dijetCut(cut_minMjj, dRPrimeMin, dRPrimeMax)});
 
         tags2.emplace_back(label);
       }
@@ -203,6 +238,7 @@ void L1ScoutSelDiJetAnalysisDriver::init() {
         addTH1D(jet_tag + "_J1J2_deltaEtaAbs", binEdges_deltaEtaAbs);
         addTH1D(jet_tag + "_J1J2_deltaPhi", binEdges_deltaPhi);
         addTH1D(jet_tag + "_J1J2_deltaPhiAbs", binEdges_deltaPhiAbs);
+        addTH1D(jet_tag + "_J1J2_deltaRPrime", binEdges_deltaRPrime);
       }
     }
   }
@@ -267,6 +303,7 @@ void L1ScoutSelDiJetAnalysisDriver::init() {
         addTH1D(jet_tag + "_J1J2_deltaEtaAbs", binEdges_deltaEtaAbs);
         addTH1D(jet_tag + "_J1J2_deltaPhi", binEdges_deltaPhi);
         addTH1D(jet_tag + "_J1J2_deltaPhiAbs", binEdges_deltaPhiAbs);
+        addTH1D(jet_tag + "_J1J2_deltaRPrime", binEdges_deltaRPrime);
       }
     }
   }
@@ -659,7 +696,10 @@ void L1ScoutSelDiJetAnalysisDriver::fill_dijet_plots(std::string const& plot_lab
   auto const deltaEtaAbs{std::abs(deltaEta)};
   auto const deltaPhiAbs{std::abs(deltaPhi)};
 
-  if (dijet_cut(j1j2_mass, deltaRapAbs, deltaPhiAbs)) {
+  constexpr auto pi_f{std::numbers::pi_v<float>};
+  auto const deltaRPrime{std::sqrt(std::pow(deltaRapAbs, 2) + std::pow((deltaPhiAbs - pi_f), 2))};
+
+  if (dijet_cut(j1j2_mass, deltaRapAbs, deltaPhiAbs, deltaRPrime)) {
     H1(plot_label + "_nJets30")->Fill(nJets30, wgt);
     H1(plot_label + "_nJets40")->Fill(nJets40, wgt);
     H1(plot_label + "_nJets50")->Fill(nJets50, wgt);
@@ -701,5 +741,7 @@ void L1ScoutSelDiJetAnalysisDriver::fill_dijet_plots(std::string const& plot_lab
     H2(plot_label + "_J1J2_deltaRapAbs_deltaPhiAbs")->Fill(deltaRapAbs, deltaPhiAbs, wgt);
     H1(plot_label + "_J1J2_deltaEtaAbs")->Fill(deltaEtaAbs, wgt);
     H1(plot_label + "_J1J2_deltaPhiAbs")->Fill(deltaPhiAbs, wgt);
+
+    H1(plot_label + "_J1J2_deltaRPrime")->Fill(deltaRPrime, wgt);
   }
 }
