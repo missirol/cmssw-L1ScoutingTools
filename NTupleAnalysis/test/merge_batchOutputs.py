@@ -20,6 +20,9 @@ if __name__ == '__main__':
    parser.add_argument('-o', '--output', action='store', required=True,
                        help='path to output directory')
 
+   parser.add_argument('-p', '--output-postfix', action='store', default=None,
+                       help='postfix of output file name')
+
    parser.add_argument('-m', '--match-regexes', nargs='+', default=['^(.*)__[0-9]+$'],
                        help='Ordered list of regex expressions to extract the basename of the output file from the name of the input file')
 
@@ -47,9 +50,6 @@ if __name__ == '__main__':
    ### args validation ---
    if opts.level < 0:
        KILL(log_prx+'negative level of directory depth in output directory (must be >=0) [-l]: '+str(opts.level))
-
-   if os.path.exists(opts.output):
-       KILL(log_prx+'target path to output directory already exists [-o]: '+opts.output)
 
    # inputs
    INPUT_FILES = []
@@ -91,22 +91,22 @@ if __name__ == '__main__':
 
        output_name = '/'.join(output_name_pieces)
 
+       if opts.output_postfix != None:
+          output_name += opts.output_postfix
+
        if output_name not in outputs_dict:
           outputs_dict[output_name] = []
 
        outputs_dict[output_name] += [i_input]
 
-       print(output_name, i_input)
-
    for i_output in sorted(outputs_dict.keys()):
-
-       i_output_dirpath = os.path.dirname(opts.output+'/'+i_output)
-       EXE('mkdir -p '+i_output_dirpath, verbose=opts.verbose, dry_run=opts.dry_run)
 
        i_output_path = opts.output+'/'+i_output+'.root'
        if os.path.exists(i_output_path):
-          WARNING(log_prx+'target output file already exists (will be skipped): '+i_output_path)
-          continue
+          KILL(log_prx+'target output file already exists: '+i_output_path)
+
+       i_output_dirpath = os.path.dirname(i_output_path)
+       EXE('mkdir -p '+i_output_dirpath, verbose=opts.verbose, dry_run=opts.dry_run)
 
        if len(outputs_dict[i_output]) == 1:
 
