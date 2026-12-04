@@ -25,11 +25,15 @@ L1ScoutSelDiJetAnalysisDriver::L1ScoutSelDiJetAnalysisDriver(const std::string& 
 void L1ScoutSelDiJetAnalysisDriver::init() {
   selectionType_ = std::atoi(getOption("selectionType").c_str());
 
-  if (selectionType_ != 0 and selectionType_ != 1 and selectionType_ != 2) {
+  if (selectionType_ == 0) {
+    maxJetEtaAbs_ = 1.1f;
+  } else if (selectionType_ == 1) {
+    maxJetEtaAbs_ = 2.8f;
+  } else {
     throw std::runtime_error("invalid value of option \"selectionType\": " + std::to_string(selectionType_));
   }
 
-  forTriggerEfficiency_ = (selectionType_ == 2);
+  forTriggerEfficiency_ = bool(std::atoi(getOption("forTriggerEfficiency").c_str()));
 
   addTH1D("weight", 100, -5, 5);
   addTH1D("eventsProcessed_unwgt", {0, 1});
@@ -355,17 +359,15 @@ void L1ScoutSelDiJetAnalysisDriver::analyze() {
 
   H1("SelBx_l1ScBXsWithCaloTowers")->Fill(0.5, wgt);
 
-  float const maxJetEtaAbs{(selectionType_ == 0) ? 1.1f : 2.8f};
-
   std::vector<std::string> finalTags{""};
   if (forTriggerEfficiency_ and selBx_DijetEt30) {
     finalTags.reserve(2);
     finalTags.emplace_back("PassFilterDijetEt30");
   }
 
-  fill_plots_l1tJets(wgt, maxJetEtaAbs, finalTags);
+  fill_plots_l1tJets(wgt, maxJetEtaAbs_, finalTags);
 
-  fill_plots_l1sCaloJets(wgt, maxJetEtaAbs, finalTags);
+  fill_plots_l1sCaloJets(wgt, maxJetEtaAbs_, finalTags);
 }
 
 void L1ScoutSelDiJetAnalysisDriver::fill_plots_l1tJets(float const wgt,

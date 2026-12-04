@@ -17,29 +17,32 @@ EXE_CMD+=" --os ${SCRAM_ARCH::3}"
 ${EXE_CMD} \
   -i "${INPUT_DIR}/L1ScoutingSelection_Run2026D/*/*.root" \
   -o "${TARGET_DIR}"/sel"${SELEC_TYPE}"/jobs/L1ScoutingSelection_Run2026D \
-  --opt selectionType=${SELEC_TYPE} \
+  --opt selectionType="${SELEC_TYPE}" forTriggerEfficiency=0 \
   --JobFlavour longlunch \
   -f 10
+
+${EXE_CMD} \
+  -i "${INPUT_DIR}/L1Scouting_Run2026D/*/*.root" \
+  -o "${TARGET_DIR}"/sel"${SELEC_TYPE}"/trigEff/jobs/L1Scouting_Run2026D \
+  --opt selectionType="${SELEC_TYPE}" forTriggerEfficiency=1 \
+  --JobFlavour microcentury \
+  -f 1
 
 for signalInputFile in $(ls -1 "${INPUT_DIR}"/RSGravTo2Q_*.root); do
   signalLabel=$(basename "${signalInputFile}")
   signalLabel=${signalLabel::-5}
 
-  for selecType in "${SELEC_TYPE}" 2; do
+  ${EXE_CMD} \
+    -i "${signalInputFile}" \
+    -o "${TARGET_DIR}"/sel"${SELEC_TYPE}"/jobs/"${signalLabel}" \
+    --opt selectionType="${SELEC_TYPE}" forTriggerEfficiency=0 \
+    --JobFlavour espresso \
+    -f 1
 
-    ${EXE_CMD} \
-      -i "${signalInputFile}" \
-      -o "${TARGET_DIR}"/sel"${selecType}"/jobs/"${signalLabel}" \
-      --opt selectionType=${selecType} \
-      --JobFlavour espresso \
-      -f 1
-  done
+  ${EXE_CMD} \
+    -i "${signalInputFile}" \
+    -o "${TARGET_DIR}"/sel"${SELEC_TYPE}"/trigEff/jobs/"${signalLabel}" \
+    --opt selectionType="${SELEC_TYPE}" forTriggerEfficiency=1 \
+    --JobFlavour espresso \
+    -f 1
 done
-
-SELEC_TYPE=2
-${EXE_CMD} \
-  -i "${INPUT_DIR}/L1Scouting_Run2026D/*/*.root" \
-  -o "${TARGET_DIR}"/sel"${SELEC_TYPE}"/jobs/L1Scouting_Run2026D \
-  --opt selectionType=${SELEC_TYPE} \
-  --JobFlavour microcentury \
-  -f 1

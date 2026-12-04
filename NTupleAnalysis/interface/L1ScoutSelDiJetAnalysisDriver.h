@@ -24,6 +24,7 @@ public:
 
 protected:
   int selectionType_ = -1;
+  float maxJetEtaAbs_ = -1.f;
   bool forTriggerEfficiency_ = false;
 
   using P4f = ROOT::Math::LorentzVector<ROOT::Math::PtEtaPhiM4D<float>>;
