@@ -51,7 +51,7 @@ LUMIJSON_L1S_SE="${JSON_LABEL}"_L1ScoutingSelection_Run2026D_goodWithoutReReco.j
 #  - measuring the efficiency of the dijet online filter (L1Scouting), and
 #  - validating the CaloL1 content (CaloTowers) of the L1Scouting data set
 #    by comparing it to that of the HLTPhysics data set.
-LUMIJSON_L1S_ZB="${JSON_LABEL}"_L1ScoutingSelection_Run2026D_goodWithoutReReco_One10th.json
+LUMIJSON_L1S_ZB="${JSON_LABEL}"_L1ScoutingSelection_Run2026D_goodWithoutReReco_One50th.json
 
 $(python3 -c """\
 import json
