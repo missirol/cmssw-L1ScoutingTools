@@ -6,17 +6,14 @@ to create and analyze NanoAOD data sets for MC samples and
 collisions data collected by CMS in 2026 with the Level-1 Scouting (L1S) system.
 
 The tools in this package currently require using the
-following custom branch of the [cms-sw/cmssw](https://github.com/cms-sw/cmssw) package:
-https://github.com/missirol/cmssw/commits/devel_l1sRun3CaloTowers_170X
+a custom branch of the [cms-sw/cmssw](https://github.com/cms-sw/cmssw) package
+(see Setup section below).
 
 The latter branch is based on `CMSSW_17_0_X`,
-and it contains the definition of custom NanoAOD flavors
-containing L1T and/or L1S collections.
-These flavours mainly differ in the type of input data they can handle,
-be that MC samples, standard primary data sets, or L1S data sets.
+and it contains the definition of custom NanoAOD flavors for L1S.
 
-The tools in this repository are tailored towards a single use case,
-i.e. the analysis of L1S CaloLayer-1 data (CaloTowers) collected in 2026.
+The tools in this repository are tailored towards a single use case:
+the analysis of L1S CaloLayer-1 data (CaloTowers) collected in 2026.
 
 The rest of this document details how
 to set up the software in this package,
@@ -56,7 +53,7 @@ None of the scripts make any assumptions on the values of `OUTDIR1` and `OUTDIR2
 ```bash
 cd "${CMSSW_BASE}"/src/L1ScoutingTools/NTupleAnalysis/test/nano
 
-OUTDIR1=260914
+OUTDIR1=261119
 OUTDIR2=/eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/"${USER}"/l1scout/ntuples/"${OUTDIR1}"
 
 # MC samples (campaign: Run3Winter25)
